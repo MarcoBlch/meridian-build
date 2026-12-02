@@ -30,7 +30,7 @@ if (!slug) {
 
 const md = readFileSync(join(root, 'src/content/blog', `${slug}.md`), 'utf8');
 const block = md.match(/^---\n([\s\S]*?)\n---/)[1];
-const title = block.match(/^title:\s*(.+)$/m)[1].trim().replace(/^["']|["']$/g, '');
+const title = block.match(/^title:\s*(.+)$/m)[1].trim().replace(/^["']|["']$/g, '').replace(/\\"/g, '"');
 
 // Greedy word wrap targeting ~26 chars/line (bold 50pt within a 1000px band).
 function wrap(text, max = 26) {
