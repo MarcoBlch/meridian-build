@@ -46,7 +46,7 @@ The steps, in the order I'd do them again:
 **1. List every address the code can show or send from.** One grep over the front end and the server functions:
 
 ```bash
-git grep -n -E "[a-z0-9.+-]+@fastpass\.email|@resend\.dev|ReplyTo|reply_to" src supabase
+git grep -n -E "[a-z0-9.+-]+@fastpass\.email|ReplyTo|reply_to" src supabase
 ```
 
 Then the same for templates and translation files, because addresses hide in copy too. Ours was in the i18n files: "Your code will come by email from contact@fastpass.email."
@@ -65,7 +65,6 @@ Here is what came out:
 | `privacy@` | Privacy policy (4 links) and terms (2) | No |
 | `info@` | Footer, home page structured data, terms, privacy | Yes |
 | `noreply@` | From of paid messages and reminders | Not meant to: their Reply-To is a per-message address |
-| `noreply@resend.dev` | From of the refund and timeout notifications | Not ours |
 
 ## The privacy address was worse than the contact one
 
@@ -88,7 +87,6 @@ So the product's main path was fine, and the two broken addresses were on the ed
 
 ## Two more things the audit found
 
-**A sandbox sender.** Two older notification functions, refund and timeout, still send from `noreply@resend.dev`, the shared test sender of another email provider, and one of them says "Questions? Reply to this email". Whether those functions actually send in production depends on a secret being configured, which you can't see from the code. Either way, a reply to them would never reach us. They are on the list to move to the same setup as the paid messages.
 
 **A forward to a dead address.** `info@` itself forwarded to two inboxes. One of them was an old address that now rejects mail ("Mail delivery failed"). Every email to `info@` was delivered once and bounced once. Harmless for us, confusing for whoever reads the bounce first.
 

@@ -44,7 +44,7 @@ The steps, in the order I'd do them again:
 **1. List every address the code can show or send from.** One grep over the front end and the server functions:
 
 ```bash
-git grep -n -E "[a-z0-9.+-]+@fastpass\.email|@resend\.dev|ReplyTo|reply_to" src supabase
+git grep -n -E "[a-z0-9.+-]+@fastpass\.email|ReplyTo|reply_to" src supabase
 ```
 
 Then the same for templates and translation files, because addresses hide in copy too. Ours was in the i18n files: "Your code will come by email from contact@fastpass.email."
