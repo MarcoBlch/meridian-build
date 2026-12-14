@@ -84,3 +84,5 @@ What I run now, before tuning anything:
 - Decide the license question first. Tuning is the expensive part, and it was the part I threw away.
 
 I've written before about [choosing infrastructure that can be swapped](/blog/fashn-to-gemini-vertex-ai-cant-return-images/) when a provider stops fitting. A voice model is the same kind of dependency, with one more thing to read: not only what it can do, but what you are allowed to do with what it makes.
+
+Also worth reading: [One YAML File to Swap an LLM. The Model ID Was Not the Only Thing That Changed.](/blog/one-yaml-file-to-swap-an-llm/) and [I Drove an Old Android Phone From My Server. WhatsApp's Sign Up Screen Said No.](/blog/driving-an-old-android-phone-from-my-server-with-adb/).

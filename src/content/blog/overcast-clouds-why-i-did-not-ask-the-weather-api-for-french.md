@@ -107,3 +107,5 @@ I also have no metric for this. Nobody wrote in about "Overcast Clouds". It is a
 Before you translate a string that comes from an API, search for everything that reads it. If any of it is logic, a regex, a comparison, a prompt, a cache key, the string is data, and data should not change language. Translate the label at the last possible moment, in the view, and keep one canonical value everywhere else.
 
 One of the readers of that string is the [MCP server I wrote about last week](/blog/mcp-server-claude-directory-second-endpoint/). An assistant asking for today's outfit gets the weather in the same English words the coat rule reads, which is exactly what I want: one value, read the same way everywhere.
+
+Also worth reading: [Multimodal AI for Outfit Suggestions](/blog/multimodal-ai-for-outfit-suggestions/) and [One YAML File to Swap an LLM. The Model ID Was Not the Only Thing That Changed.](/blog/one-yaml-file-to-swap-an-llm/).

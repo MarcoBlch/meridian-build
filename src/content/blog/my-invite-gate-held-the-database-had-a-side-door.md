@@ -105,3 +105,5 @@ Two bugs from that project are worth stealing.
 - Test your rollback before you need it.
 
 The person who asked about the back door was right. The best thing about building in public is that people ask the question you were avoiding.
+
+Also worth reading: [Supabase generateLink Doesn't Send Email: My Pastor Invites Never Arrived](/blog/supabase-generatelink-does-not-send-email/) and [My Cron Said Every 10 Minutes. GitHub Ran It 3.5 Times a Day.](/blog/my-cron-said-every-10-minutes-github-ran-it-3-times-a-day/).

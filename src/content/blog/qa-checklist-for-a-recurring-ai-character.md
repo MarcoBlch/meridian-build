@@ -126,3 +126,5 @@ Before anything with Dot goes out:
 6. Reject, fix the prompt, rerun only the failures, review again.
 
 None of this is clever. It is the same thing as reviewing a pull request: the model writes, a person reads, and the rules that matter are written down so they survive the next batch. If you want the other side of how OutfitMaker uses Gemini, [my AI was blind in production](/blog/my-ai-was-blind-in-production/) is what happens when nobody looks at the images at all.
+
+Also worth reading: [Five TikTok Formats, One Ceiling: What 2.5 Seconds Told Me](/blog/five-tiktok-formats-one-ceiling/) and [Shrinking My Photos Did Not Cut My Gemini Bill](/blog/shrinking-photos-did-not-cut-my-gemini-bill/).

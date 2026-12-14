@@ -66,3 +66,5 @@ The agent was wrong, and I had not checked. That one is on me, not on the agent.
 The hackathon starts tomorrow. Thirty two agents gave me a lot of research and one clear lesson: the hard part was never the idea. It is distribution, and no agent can find that for you. You build it, one conversation at a time.
 
 I am still using AI for research. I just stopped asking it to find a moat that does not exist on day one.
+
+Also worth reading: [Building in Public While Still Learning](/blog/building-in-public-while-still-learning/) and [My Bottleneck Was the Offer, Not SEO: A Two-Sided Marketplace Cold Start](/blog/two-sided-marketplace-cold-start-offer-not-seo/).

@@ -113,3 +113,5 @@ The last detail is the clock. The offer ends at the end of November 30 in New Yo
 - For a discount in several currencies, use `amount_off` per currency in `currency_options` on a `once` coupon, and refuse the checkout if the coupon drifts.
 
 The offer starts November 25. At least now everyone will see it in their own money.
+
+Also worth reading: [My Payment Screens Promised Things My Code Didn't Do](/blog/payment-screens-promised-what-the-code-did-not-do/) and [The Failed Payments My Database Invented](/blog/the-failed-payments-my-database-invented/).

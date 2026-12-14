@@ -96,3 +96,5 @@ So I don't want an agent that gets past those screens. I want a plan where they 
 The useful lesson is not about adb. It is about where the line sits. The agent did everything that was routine, stopped at the one step meant for a person, said so, and didn't go looking for a way around it. That last part is the one I care most about, because the next screen that refuses might be one I didn't think about.
 
 I wrote something close to this about [a gate that only lived in the browser](/blog/my-invite-only-gate-lived-in-the-browser/): the check that matters has to sit where the client can't skip it. WhatsApp seems to have put theirs where my server couldn't skip it, and that's where it belongs.
+
+Also worth reading: [Rotating Every Secret Without Printing One](/blog/rotating-every-secret-without-printing-one/) and [The Code Was Apache 2.0. The Weights Were Not.](/blog/the-code-was-apache-2-the-weights-were-not/).

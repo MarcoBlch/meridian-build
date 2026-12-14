@@ -153,3 +153,5 @@ That is a few hours of data, not a month. But it already beats what the old sche
 - Make the job safe to run twice. Then a second scheduler is a free safety net instead of a risk.
 
 I wrote earlier about [webhooks that failed 96% of the time](/blog/my-stripe-webhooks-were-failing-96-percent/) on the same product. Same lesson in a different shape: the parts of a payment flow that run in the background are the ones you look at last, and they are the ones holding the promise.
+
+Also worth reading: [My QA Bot Left a $1.99 Unpaid Checkout Every 30 Minutes](/blog/qa-bot-unpaid-checkout-every-30-minutes/) and [My Invite Gate Held. The Database Had a Side Door.](/blog/my-invite-gate-held-the-database-had-a-side-door/).

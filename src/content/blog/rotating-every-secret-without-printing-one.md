@@ -152,3 +152,5 @@ effacé new-keys.env
 **Give the agent a tool, not a key.** The permission layer that blocked my AI agent felt like friction for about ten minutes. Then it produced a better design than the one I would have done by hand: a narrow script with fixed modes, readable in one screen, that the agent can run and cannot misuse.
 
 If you want more on how the worker and the web service of this app drift apart, [four memory defenses against a Sidekiq OOM](/blog/four-memory-defenses-against-a-sidekiq-oom/) is the same codebase on a worse day.
+
+Also worth reading: [I Drove an Old Android Phone From My Server. WhatsApp's Sign Up Screen Said No.](/blog/driving-an-old-android-phone-from-my-server-with-adb/) and [Bring Your Own Key, Except the First Check: Pricing an Extension That Asks Six AIs](/blog/bring-your-own-key-except-the-first-check/).

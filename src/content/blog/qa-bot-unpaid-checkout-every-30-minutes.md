@@ -56,3 +56,5 @@ The daily run still leaves one incomplete payment per day until the cleanup is r
 **Read the raw list once in a while.** Dashboards summarize. The pattern here was obvious the moment I scrolled through the actual rows: same amount, same status, perfect 30 minute spacing.
 
 The bot did its job. It was me who forgot to tell it when to stop.
+
+Also worth reading: [Ten Abandoned Checkouts and the One Email I Send Now](/blog/one-email-for-an-abandoned-checkout/) and [My Stripe Webhooks Were Failing 96% of the Time](/blog/my-stripe-webhooks-were-failing-96-percent/).

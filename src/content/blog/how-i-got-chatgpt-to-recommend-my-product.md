@@ -149,6 +149,8 @@ After implementing all of the above:
 - Conversion rate from AI referrals: 12% (vs. 4% from organic Google)
 - ChatGPT mentions (tested manually): appears in 3 out of 5 relevant queries
 
+Testing those queries by hand got old fast, so I later built [citedinstead](https://citedinstead.com), my own tool that asks several AI assistants the same buyer questions and shows whether a site shows up in the answer.
+
 The absolute numbers are small. But for a solo developer with zero ad budget, getting free, high-intent traffic from AI assistants is remarkable. These users arrive pre-qualified; they've already told an AI what they need, and the AI sent them to me.
 
 ## What this means for indie products

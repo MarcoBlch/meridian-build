@@ -121,3 +121,5 @@ The biggest win isn't speed or line count; it's that I actually run my tests mor
 For a solo developer building a product, that difference matters more than any DSL elegance.
 
 Would I use RSpec on a team project with junior developers who need the readable output? Probably. Would I use it again on a solo project? No. Minitest does everything I need with less between me and my code.
+
+Also worth reading: [My First State Machine in Rails](/blog/my-first-state-machine-in-rails/) and [Hotwire Over React for a Solo Dev](/blog/hotwire-over-react-for-a-solo-dev/).
