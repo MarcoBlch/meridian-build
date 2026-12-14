@@ -6,7 +6,7 @@ Branche `drafts/2026-12-planned`, non mergée. Les articles sont déjà dans `sr
 
 | Date | Slug | Titre | Requête cible | Statut |
 |---|---|---|---|---|
-| lun 14/12 | sell-a-gift-of-your-app-with-stripe-checkout | How to Sell Your App as a Gift With Stripe Checkout: One Payment, One Link, the Recipient Activates It | « sell a gift of my app with stripe checkout » / « stripe gift card saas » | programmé |
+| lun 14/12 | sell-a-gift-of-your-app-with-stripe-checkout | How to Sell Your App as a Gift With Stripe Checkout: One Payment, One Link, the Recipient Activates It | « sell a gift of my app with stripe checkout » / « stripe gift card saas » | publié 14/12 (site + dev.to 5260538) |
 | mer 16/12 | where-do-replies-to-transactional-emails-go | Where Do Replies to Your Transactional Emails Go? Two Addresses on My Site Did Not Exist | « where do replies to transactional emails go » / « reply-to address does not exist » | programmé, 1 point à vérifier |
 | ven 18/12 | faceless-youtube-channel-that-does-not-look-ai-generated | How to Make a Faceless YouTube Channel That Doesn't Look AI-Generated: Two of My Channels Had the Same Template | « faceless youtube channel looks ai generated » | programmé |
 | lun 21/12 | refresh-old-seasonal-pages-instead-of-new-ones | Seasonal SEO Two Weeks Before Christmas: Refresh the Old Pages Instead of Writing New Ones | « refresh old blog post or write new one seasonal seo » | squelette : RÉSULTATS À REMPLIR LE 18/12 |
