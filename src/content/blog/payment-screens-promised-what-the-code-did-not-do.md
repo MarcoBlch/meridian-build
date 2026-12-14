@@ -161,3 +161,5 @@ When you change a rule in code, grep the copy for it. All the languages. The lan
 Better, make the copy depend on the code. A view that calls `premium_trial_eligible?` can't promise a trial the checkout won't give. A price that goes through `PriceBook` can't be in the wrong currency. Anything you can't wire up that way deserves a test that reads the real value and compares.
 
 My users don't read my controllers. They read the button. For a while the button and the controller disagreed, and the button was the one people believed.
+
+Also worth reading: [My Black Friday Dry Run Would Have Billed 3,334 Users in the Wrong Currency](/blog/black-friday-dry-run-americans-billed-in-euros/) and [Ten Abandoned Checkouts and the One Email I Send Now](/blog/one-email-for-an-abandoned-checkout/).

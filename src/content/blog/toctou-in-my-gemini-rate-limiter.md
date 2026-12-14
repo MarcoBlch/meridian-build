@@ -125,3 +125,5 @@ There's a regression test in `outfit_suggestion_service_rate_limit_test.rb` with
 I don't know how many times the bug fired before the fix. I don't have a Gemini bill before-and-after to point at. The `api_cost` field on `OutfitSuggestion` is hardcoded to `0.01` — a placeholder I never replaced with a real number. If you came here looking for the dollar figure I saved by shipping this, I don't have one for you.
 
 What I have is a rate limiter that now actually limits on [OutfitMaker.ai](https://outfitmaker.ai), and a clearer rule of thumb: any time you find yourself reading from a counter and writing back to it, that's a TOCTOU waiting for traffic. Reach for an atomic primitive — `INCR`, `UPDATE ... WHERE`, `SELECT FOR UPDATE`, anything — before you reach for `read` then `write`.
+
+Also worth reading: [No Budget Cap on a Third-Party API](/blog/no-budget-cap-on-a-third-party-api/) and [I Added Circuit Breakers to a Rails App and Had to Patch the Gem Twice](/blog/circuit-breakers-in-production-rails-patching-the-gem/).

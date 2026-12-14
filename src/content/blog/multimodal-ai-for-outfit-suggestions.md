@@ -174,3 +174,5 @@ With Redis caching and selective image sending:
 At 47 users generating roughly 1 suggestion per day, the economics work. At 10,000 users, I'd need to optimize further, perhaps generating lower-resolution thumbnails specifically for AI consumption, or implementing a tiered system where free users get text-only suggestions and premium users get multimodal ones.
 
 For now, the multimodal approach is the single biggest quality improvement I've shipped. It took [the outfit-suggestion app](https://outfitmaker.ai) from a novelty ("look, AI picks your clothes") to something genuinely useful: an AI that actually understands what's in your closet.
+
+Also worth reading: [Shrinking My Photos Did Not Cut My Gemini Bill](/blog/shrinking-photos-did-not-cut-my-gemini-bill/) and [My AI Was Blind in Production for Weeks and Nothing Crashed](/blog/my-ai-was-blind-in-production/).

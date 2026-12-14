@@ -49,3 +49,5 @@ Short video is a slot machine with a two-second handle. The formats were reasona
 So I stopped producing. The account keeps a light presence (one or two posts a week, no heavy production), and the time goes where customers actually come from: pages that answer what people search for, and what happens after they land.
 
 The one variable I never tested is a real person talking to camera. If I try anything else on TikTok, it will be that, and it costs a phone and ten seconds.
+
+Also worth reading: [A QA Checklist for a Recurring AI Character](/blog/qa-checklist-for-a-recurring-ai-character/) and [SEO for Indie Hackers: What Actually Worked](/blog/seo-for-indie-hackers-what-actually-worked/).

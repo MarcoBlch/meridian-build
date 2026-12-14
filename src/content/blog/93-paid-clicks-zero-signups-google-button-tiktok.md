@@ -109,3 +109,5 @@ That's the lesson I'd keep even without the webview part: **when you pay for tra
 - Measure the in-app funnel separately. A blended conversion rate of 19.8 % hid a channel that was converting at zero.
 
 21 € is cheap tuition. The expensive version of this story is the one where you scale the ad first.
+
+Also worth reading: [Five TikTok Formats, One Ceiling: What 2.5 Seconds Told Me](/blog/five-tiktok-formats-one-ceiling/) and [Why Every Funnel Event in My Analytics Read Zero](/blog/why-every-funnel-event-read-zero/).

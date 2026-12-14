@@ -121,3 +121,5 @@ The next release starts with one edit: change `APP_VERSION`, push to master, the
 - **Optional steps guarded on their secret**, so you can merge the pipeline before every credential exists.
 
 None of this is clever. It's the kind of thing you only set up after a build comes out with the wrong number on it. Mine was build 70.
+
+Also worth reading: [The Privacy Policy URL Nobody Was Watching](/blog/privacy-policy-url-nobody-was-watching/) and [My Cron Said Every 10 Minutes. GitHub Ran It 3.5 Times a Day.](/blog/my-cron-said-every-10-minutes-github-ran-it-3-times-a-day/).

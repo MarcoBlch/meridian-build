@@ -60,3 +60,5 @@ What I changed in how I work:
 If you ship an app, open your store consoles today, click every URL you declared, and read what is on the other end. It does not take long. I had not done it since the day I filled those fields.
 
 If you are setting up release automation for a small app, I wrote about [using one version number for iOS and Android in CI](https://meridianbuild.dev/blog/one-version-number-ci-play-drafts/), which is where this list of console chores started.
+
+Also worth reading: [No LLM in My Kids App's Mascot: Pre-Generated Dialogue Instead](/blog/llm-in-a-kids-app-pre-generated-dialogue/) and [My Mailgun Subdomain Didn't Exist for iCloud](/blog/mailgun-sending-subdomain-domain-not-found/).

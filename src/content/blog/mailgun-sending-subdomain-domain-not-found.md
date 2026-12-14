@@ -69,3 +69,5 @@ dig +short A mg.yourdomain.com
 If both come back empty, some of your mail is being refused right now, and probably by the inboxes you test least.
 
 If you run your own mail stack for a small product, I wrote earlier about [blocking disposable email domains at signup](https://meridianbuild.dev/blog/blocking-7500-disposable-email-domains/), which is the other end of the same pipe.
+
+Also worth reading: [Supabase generateLink Doesn't Send Email: My Pastor Invites Never Arrived](/blog/supabase-generatelink-does-not-send-email/) and [Ten Abandoned Checkouts and the One Email I Send Now](/blog/one-email-for-an-abandoned-checkout/).

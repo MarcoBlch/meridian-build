@@ -158,3 +158,5 @@ But for a content-driven product that needs camera access, home screen presence,
 I can ship features at the speed of web development (fast), test them immediately (no build/install cycle), and iterate based on user feedback in hours, not days. For an early-stage product where learning speed is everything, that matters more than 60fps animations or access to the accelerometer.
 
 The PWA bet is working. Users install it, use it daily, and most don't know (or care) that it's not from the App Store. The technology has matured enough that "web vs native" isn't the binary choice it once was. For most CRUD-with-camera apps, the web is enough. And "enough" is exactly what a solo developer needs.
+
+Also worth reading: [Turbo Stream Broadcasts Lost on Mobile: My Result Was Ready, the Screen Never Knew](/blog/turbo-stream-broadcast-lost-on-mobile/) and [93 Paid Clicks, Zero Signups: My Google Button Doesn't Work Inside TikTok](/blog/93-paid-clicks-zero-signups-google-button-tiktok/).

@@ -66,3 +66,5 @@ My estimate is a saving of around 6 euros a month at the current volume. That is
 The more useful outcome for me is the habit. Before optimising an AI call, I now check how the provider actually counts the units I pay for. My intuition said bytes. The answer was a setting I had never read, sitting one level below `maxOutputTokens` in the same config hash.
 
 If you send images to Gemini, look at your `generationConfig`. If `mediaResolution` is not there, you are paying for the default on every call. Run your own handful of real inputs at MEDIUM and LOW, compare the fields your users actually look at, and pick the lowest setting that gives the same answers.
+
+Also worth reading: [A TOCTOU Bug in My Gemini Rate Limiter](/blog/toctou-in-my-gemini-rate-limiter/) and [No Budget Cap on a Third-Party API](/blog/no-budget-cap-on-a-third-party-api/).
