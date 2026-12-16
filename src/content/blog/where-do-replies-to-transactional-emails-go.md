@@ -1,7 +1,7 @@
 ---
 title: "Where Do Replies to Your Transactional Emails Go? Two Addresses on My Site Did Not Exist"
 description: "Our emails were delivered fine, but replies to them went nowhere: the invitation emails used contact@ as sender and Reply-To, the privacy policy listed privacy@, and neither mailbox existed. How I audited every email address in the code of a small SaaS, what each one does, and the two-minute fix."
-pubDate: 2026-12-16
+pubDate: 2026-12-23
 tags: [architecture, bugs, indie-hacker]
 project: fastpass
 draft: true
