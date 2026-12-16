@@ -46,7 +46,7 @@ Read this code looking for ways to call Gemini twice when the limit says you sho
 
 Time-of-check to time-of-use bugs all look the same: you check a condition, then act on it, but the world can change between those two moments.
 
-Here, the check is `Rails.cache.read(usage_key)`. The use is `call_gemini_api(parts)`, which takes anywhere from three to eight seconds. The write — `count + 1` — only happens *after* Gemini responds.
+Here, the check is `Rails.cache.read(usage_key)`. The use is `call_gemini_api(parts)`, which takes anywhere from three to eight seconds. The write (`count + 1`) only happens *after* Gemini responds.
 
 Two concurrent requests from the same user, a second apart:
 
@@ -66,9 +66,9 @@ The other problem is more subtle. `track_usage!` only runs on the happy path. If
 
 That means a free user with one daily suggestion can:
 
-1. Open the app, get a `SuggestionError: response parse failed` — counter stays at 0.
-2. Refresh. Get a Gemini timeout — counter stays at 0.
-3. Refresh again. Get a real outfit — counter is now 1.
+1. Open the app, get a `SuggestionError: response parse failed`. Counter stays at 0.
+2. Refresh. Get a Gemini timeout. Counter stays at 0.
+3. Refresh again. Get a real outfit. Counter is now 1.
 
 Three Gemini calls, one of them successful, quota burnt: zero. Repeat indefinitely whenever the model coughs up something `parse_and_validate_response` rejects.
 
@@ -96,7 +96,7 @@ def reserve_rate_limit_slot!
 end
 ```
 
-`Rails.cache.increment` is the whole point. On Redis it's `INCR`; on a FileStore it's an `flock`; on a MemoryStore it's a mutex. All three are atomic at the level of the store. There is no read-then-write window because there is no read at all — the increment returns the new value, and that value is what you compare against the limit.
+`Rails.cache.increment` is the whole point. On Redis it's `INCR`; on a FileStore it's an `flock`; on a MemoryStore it's a mutex. All three are atomic at the level of the store. There is no read-then-write window because there is no read at all: the increment returns the new value, and that value is what you compare against the limit.
 
 The new flow:
 
@@ -110,20 +110,20 @@ If Gemini fails after step 3, the slot stays consumed. That's deliberate. I'd ra
 
 Three things shipped alongside the fix that, in hindsight, are part of the same bug.
 
-**Divergent constants.** `OutfitSuggestionService` had its own `MAX_FREE_TIER_DAILY` / `MAX_PREMIUM_TIER_DAILY` constants that disagreed with `User#ai_suggestions_daily_limit`. Premium users were getting roughly twice their allocation because the service used `30` where the model said `15`; pro users were capped at `100` despite being "unlimited" in the model. The fix moved every limit lookup through the `User` model — single source of truth, no constants in the service.
+**Divergent constants.** `OutfitSuggestionService` had its own `MAX_FREE_TIER_DAILY` / `MAX_PREMIUM_TIER_DAILY` constants that disagreed with `User#ai_suggestions_daily_limit`. Premium users were getting roughly twice their allocation because the service used `30` where the model said `15`; pro users were capped at `100` despite being "unlimited" in the model. The fix moved every limit lookup through the `User` model: single source of truth, no constants in the service.
 
-**The unprotected `retry` action.** The controller had `before_action :check_rate_limit, only: [:create]`. The `retry` action — which calls Gemini with the same cost as `create` — was missing from that list. You could exhaust your daily limit, then hit the retry endpoint forever. Adding `:retry` to the filter took one character. Not catching it for two months took longer.
+**The unprotected `retry` action.** The controller had `before_action :check_rate_limit, only: [:create]`. The `retry` action (which calls Gemini with the same cost as `create`) was missing from that list. You could exhaust your daily limit, then hit the retry endpoint forever. Adding `:retry` to the filter took one character. Not catching it for two months took longer.
 
 **The FileStore caveat.** `Rails.cache.increment` is atomic per cache store, not per Rails process. My production cache was still the default FileStore on Railway, sharing nothing between dynos. With a single worker the fix held; the moment I scaled to two, the counter forked. A separate PR switched production to `:redis_cache_store`. The atomic increment is correct, but only as atomic as the store underneath it.
 
 ## On the test
 
-There's a regression test in `outfit_suggestion_service_rate_limit_test.rb` with five cases, including one named "free user cannot exceed 1 reservation per day." I want to be honest about it: it's sequential. Two service instances in the same thread, called one after the other. That covers the reservation semantics — the part of the bug that's actually about my code — but it doesn't prove behavior under real concurrency. The thing that closes the race is `Rails.cache.increment` being atomic, and that's a property of the cache store, not my code. The test verifies my contract; the cache store's documentation verifies the rest.
+There's a regression test in `outfit_suggestion_service_rate_limit_test.rb` with five cases, including one named "free user cannot exceed 1 reservation per day." I want to be honest about it: it's sequential. Two service instances in the same thread, called one after the other. That covers the reservation semantics (the part of the bug that's actually about my code), but it doesn't prove behavior under real concurrency. The thing that closes the race is `Rails.cache.increment` being atomic, and that's a property of the cache store, not my code. The test verifies my contract; the cache store's documentation verifies the rest.
 
 ## What I didn't measure
 
-I don't know how many times the bug fired before the fix. I don't have a Gemini bill before-and-after to point at. The `api_cost` field on `OutfitSuggestion` is hardcoded to `0.01` — a placeholder I never replaced with a real number. If you came here looking for the dollar figure I saved by shipping this, I don't have one for you.
+I don't know how many times the bug fired before the fix. I don't have a Gemini bill before-and-after to point at. The `api_cost` field on `OutfitSuggestion` is hardcoded to `0.01`, a placeholder I never replaced with a real number. If you came here looking for the dollar figure I saved by shipping this, I don't have one for you.
 
-What I have is a rate limiter that now actually limits on [OutfitMaker.ai](https://outfitmaker.ai), and a clearer rule of thumb: any time you find yourself reading from a counter and writing back to it, that's a TOCTOU waiting for traffic. Reach for an atomic primitive — `INCR`, `UPDATE ... WHERE`, `SELECT FOR UPDATE`, anything — before you reach for `read` then `write`.
+What I have is a rate limiter that now actually limits on [OutfitMaker.ai](https://outfitmaker.ai), and a clearer rule of thumb: any time you find yourself reading from a counter and writing back to it, that's a TOCTOU waiting for traffic. Reach for an atomic primitive (`INCR`, `UPDATE ... WHERE`, `SELECT FOR UPDATE`, anything) before you reach for `read` then `write`.
 
 Also worth reading: [No Budget Cap on a Third-Party API](/blog/no-budget-cap-on-a-third-party-api/) and [I Added Circuit Breakers to a Rails App and Had to Patch the Gem Twice](/blog/circuit-breakers-in-production-rails-patching-the-gem/).

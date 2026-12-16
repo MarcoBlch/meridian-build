@@ -6,11 +6,11 @@ tags: [rails, ai, bugs]
 project: outfitmaker
 ---
 
-The virtual try-on in [OutfitMaker](https://outfitmaker.ai) used to run on Fashn.ai. You'd upload a reference photo of yourself, the app would composite your clothing items onto it — top first, then bottom — and you'd get a try-on image back. It worked. It also covered tops and bottoms only. No shoes, no accessories, no styling.
+The virtual try-on in [OutfitMaker](https://outfitmaker.ai) used to run on Fashn.ai. You'd upload a reference photo of yourself, the app would composite your clothing items onto it (top first, then bottom) and you'd get a try-on image back. It worked. It also covered tops and bottoms only. No shoes, no accessories, no styling.
 
 When I decided to widen what the try-on could show, the answer was a different model entirely: Gemini 2.5 Flash for image generation, dressing a pre-rendered stock model in the full look. Editorial vibe instead of pixel-perfect garment transfer.
 
-I assumed I was swapping one service object for another. That part was true. What I didn't see coming was that the swap forced me off Vertex AI — the Google API the rest of the app already uses for Gemini — onto an entirely different Google API with a different auth model.
+I assumed I was swapping one service object for another. That part was true. What I didn't see coming was that the swap forced me off Vertex AI (the Google API the rest of the app already uses for Gemini) onto an entirely different Google API with a different auth model.
 
 ## What Fashn was doing
 
@@ -24,7 +24,7 @@ cost_per_call = 0.075
 # Apply top first ... then apply bottom over the result (sequential calls)
 ```
 
-Cost in our own accounting — not a billed metric — was about $0.075 per call, so ~$0.15 for a top+bottom outfit. The model image was whatever the user had uploaded as their reference photo, managed by a per-user `VirtualModelConfig`. Tops and bottoms only because that's the Fashn `category` enum.
+Cost in our own accounting (not a billed metric) was about $0.075 per call, so ~$0.15 for a top+bottom outfit. The model image was whatever the user had uploaded as their reference photo, managed by a per-user `VirtualModelConfig`. Tops and bottoms only because that's the Fashn `category` enum.
 
 ## The simple version of the swap
 
@@ -51,13 +51,13 @@ image_url = upload_generated_image(result, suggestion, outfit_index)
 
 ## Then Vertex AI returned "Multi-modal output is not supported"
 
-The rest of [the wardrobe app I'm building](https://outfitmaker.ai) talks to Gemini via Vertex AI. Service account credentials, `{location}-aiplatform.googleapis.com`, the SDK pattern that handles every other AI call in the app — including the suggestion pipeline I wrote about in [the multimodal-AI post](/blog/multimodal-ai-for-outfit-suggestions/) and the [TOCTOU rate-limiter post](/blog/toctou-in-my-gemini-rate-limiter/).
+The rest of [the wardrobe app I'm building](https://outfitmaker.ai) talks to Gemini via Vertex AI. Service account credentials, `{location}-aiplatform.googleapis.com`, the SDK pattern that handles every other AI call in the app, including the suggestion pipeline I wrote about in [the multimodal-AI post](/blog/multimodal-ai-for-outfit-suggestions/) and the [TOCTOU rate-limiter post](/blog/toctou-in-my-gemini-rate-limiter/).
 
 I built `LookPreviewService` the same way. Sent a multimodal request with `responseModalities: ["IMAGE", "TEXT"]`. Vertex AI replied:
 
 > Multi-modal output is not supported.
 
-Vertex AI does Gemini, but it doesn't do Gemini *image generation*. That's a separate Google API: the Generative Language API, at `generativelanguage.googleapis.com`. Different host. Different auth — API key, not service account. Different SDK ergonomics. In my repo, the fix landed as four separate commits on the same day as the migration:
+Vertex AI does Gemini, but it doesn't do Gemini *image generation*. That's a separate Google API: the Generative Language API, at `generativelanguage.googleapis.com`. Different host. Different auth: API key, not service account. Different SDK ergonomics. In my repo, the fix landed as four separate commits on the same day as the migration:
 
 ```
 599d034  pivot VTO to editorial Look Preview with stock models
@@ -67,7 +67,7 @@ eccc75a  use Vertex AI v1beta1 endpoint for Gemini image generation
 085b4cd  use gemini-2.5-flash-image model (2.0-flash-exp was removed)
 ```
 
-`eccc75a` was the wrong fix — I tried bumping Vertex to `v1beta1`. Still no images. `2e5e1a6` was the right one: leave Vertex behind, go to a different Google product. `89b2190` was the consequence — API key auth via `ENV["GEMINI_API_KEY"]`, separate from the Vertex service-account credentials. `085b4cd` was a separate surprise: the model name I'd lifted from the docs (`gemini-2.0-flash-exp`) had been removed; the current image-capable model was `gemini-2.5-flash-image`. And while I was at it, MiniMagick wasn't in the production Docker image, so the resize-before-base64 step had to come out.
+`eccc75a` was the wrong fix: I tried bumping Vertex to `v1beta1`. Still no images. `2e5e1a6` was the right one: leave Vertex behind, go to a different Google product. `89b2190` was the consequence: API key auth via `ENV["GEMINI_API_KEY"]`, separate from the Vertex service-account credentials. `085b4cd` was a separate surprise: the model name I'd lifted from the docs (`gemini-2.0-flash-exp`) had been removed; the current image-capable model was `gemini-2.5-flash-image`. And while I was at it, MiniMagick wasn't in the production Docker image, so the resize-before-base64 step had to come out.
 
 Five fixes on the same day. None of them were design choices. They were all "the happy path doesn't exist; this is the path that does."
 
@@ -89,20 +89,20 @@ parts << { text: "OUTFIT ITEMS — the clothes this person should be wearing:" }
 # ...item images + labels...
 ```
 
-The image alone — even as `inline_data` right there in the call — wasn't enough. Gemini needed the text restatement to lock in.
+The image alone (even as `inline_data` right there in the call) wasn't enough. Gemini needed the text restatement to lock in.
 
 ## What survived
 
-The Fashn-era plumbing all carried over: `GenerateVirtualTryOnJob` (legacy name, unchanged contract), the `try_on_status` state machine on `OutfitSuggestion`, the per-tier quotas (Premium 5/mo, Pro 30/mo, Free 1-lifetime), `WatermarkService`, and the per-item base64 cache (`Rails.cache` key `look_preview_b64:#{item.id}:#{blob.checksum}`, 24h TTL). `FashnTryOnService` itself is still in the repo — deprecated, no callsites, kept around as a fallback that doesn't get wired.
+The Fashn-era plumbing all carried over: `GenerateVirtualTryOnJob` (legacy name, unchanged contract), the `try_on_status` state machine on `OutfitSuggestion`, the per-tier quotas (Premium 5/mo, Pro 30/mo, Free 1-lifetime), `WatermarkService`, and the per-item base64 cache (`Rails.cache` key `look_preview_b64:#{item.id}:#{blob.checksum}`, 24h TTL). `FashnTryOnService` itself is still in the repo: deprecated, no callsites, kept around as a fallback that doesn't get wired.
 
 The migration replaced one service object with another. The app around it didn't move.
 
 ## The numbers I can't give you
 
-My own accounting puts the Gemini call at $0.03 and the old Fashn outfit at $0.15. Latency claims are ~19s for Fashn quality mode and 10-20s for Gemini. None of these are benchmarks — they're constants in the code and claims in commit messages. I don't have measured before/after data and I'm not going to dress up estimates as numbers I don't have.
+My own accounting puts the Gemini call at $0.03 and the old Fashn outfit at $0.15. Latency claims are ~19s for Fashn quality mode and 10-20s for Gemini. None of these are benchmarks: they're constants in the code and claims in commit messages. I don't have measured before/after data and I'm not going to dress up estimates as numbers I don't have.
 
 ## Takeaway
 
-When Google says "Gemini" they don't mean one API. Vertex AI does text and code. The Generative Language API does images. Different host, different auth, different model availability — switching from one to the other is switching products, not endpoints.
+When Google says "Gemini" they don't mean one API. Vertex AI does text and code. The Generative Language API does images. Different host, different auth, different model availability: switching from one to the other is switching products, not endpoints.
 
-That was the part I didn't see coming. The service-object swap was the easy half. The API-surface swap underneath it was the actual work — and if you're building on Gemini and might one day want image output, the cheapest thing you can do today is sketch out what your second Google auth path looks like before you need it. [OutfitMaker.ai](https://outfitmaker.ai) shipped that path the hard way.
+That was the part I didn't see coming. The service-object swap was the easy half. The API-surface swap underneath it was the actual work, and if you're building on Gemini and might one day want image output, the cheapest thing you can do today is sketch out what your second Google auth path looks like before you need it. [OutfitMaker.ai](https://outfitmaker.ai) shipped that path the hard way.

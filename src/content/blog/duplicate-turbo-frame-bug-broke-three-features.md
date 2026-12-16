@@ -33,9 +33,9 @@ The wardrobe item views start like this:
     ...
 ```
 
-Also standard. The view *is* the modal — a frame with the same id as the placeholder it targets.
+Also standard. The view *is* the modal: a frame with the same id as the placeholder it targets.
 
-The bug: I'd forgotten to skip the layout for frame requests. So the response to `GET /wardrobe_items/new` came back containing **both** frames in the same document — the layout's empty `<turbo-frame id="modal">` and the view's filled one.
+The bug: I'd forgotten to skip the layout for frame requests. So the response to `GET /wardrobe_items/new` came back containing **both** frames in the same document: the layout's empty `<turbo-frame id="modal">` and the view's filled one.
 
 Turbo matched the first. It found the empty placeholder, swapped it into the live modal, and you got nothing. No exception, because from Turbo's point of view nothing went wrong: it found a frame with the matching id and used it. That it was the wrong one is a layer of intent Turbo doesn't have.
 
@@ -58,13 +58,13 @@ def show
 end
 ```
 
-Same in `UserProfilesController#edit`. When Turbo asks for a frame, skip the layout — only the filled frame goes back. Direct browser navigation still gets the full page. This pattern was already in `OutfitSuggestionsController#index`; I'd just forgotten to apply it everywhere else.
+Same in `UserProfilesController#edit`. When Turbo asks for a frame, skip the layout: only the filled frame goes back. Direct browser navigation still gets the full page. This pattern was already in `OutfitSuggestionsController#index`; I'd just forgotten to apply it everywhere else.
 
 ## What the silence costs
 
 Error tracking caught none of this. The response was a 200. The Turbo body was valid. Three features in [the wardrobe app I'm building](https://outfitmaker.ai) were dead and the only signal was a user opening a support thread.
 
-I have no count of affected users — the PR description just says "fixes silent breakage in production." It shipped because I'd tested the **+** button locally with a flow that didn't exercise the full layout markup. Production was different. Production is always different.
+I have no count of affected users: the PR description just says "fixes silent breakage in production." It shipped because I'd tested the **+** button locally with a flow that didn't exercise the full layout markup. Production was different. Production is always different.
 
 ## The cousin bug
 
@@ -86,7 +86,7 @@ close() {
 }
 ```
 
-The blank-page-on-direct-visit case is still there for those routes. It's a real issue — but it's not the close handler's job to fix.
+The blank-page-on-direct-visit case is still there for those routes. It's a real issue, but it's not the close handler's job to fix.
 
 ## The takeaway
 
