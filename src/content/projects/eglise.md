@@ -11,9 +11,9 @@ order: 4
 
 A website builder SaaS designed specifically for churches, available in three languages through localized domains:
 
-- **French** — [Egliseenligne.fr](https://egliseenligne.fr)
-- **Spanish** — [Iglesiaenlinea.es](https://iglesiaenlinea.es)
-- **Portuguese** — [Igrejaemlinha.pt](https://igrejaemlinha.pt)
+- **French**: [Egliseenligne.fr](https://egliseenligne.fr)
+- **Spanish**: [Iglesiaenlinea.es](https://iglesiaenlinea.es)
+- **Portuguese**: [Igrejaemlinha.pt](https://igrejaemlinha.pt)
 
 Most church website solutions are English-first, expensive, and overcomplicated for small congregations. Egliseenligne.fr provides a simple, opinionated builder: pick a template, add your service times, upload sermons, manage events. Designed for the workflow of small to medium churches across French, Spanish, and Portuguese-speaking communities.
 

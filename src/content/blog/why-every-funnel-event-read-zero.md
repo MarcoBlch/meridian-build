@@ -1,6 +1,6 @@
 ---
 title: "Why Every Funnel Event in My Analytics Read Zero"
-description: "Pageviews tracked fine, but every funnel milestone in OutfitMaker — Signup, Activation, First Item Uploaded — sat at a flat zero. Three compounding bugs, then a fourth, all hiding behind a dashboard that looked merely quiet instead of broken."
+description: "Pageviews tracked fine, but every funnel milestone in OutfitMaker (Signup, Activation, First Item Uploaded) sat at a flat zero. Three compounding bugs, then a fourth, all hiding behind a dashboard that looked merely quiet instead of broken."
 pubDate: 2026-06-21
 tags: [rails, frontend, bugs]
 project: outfitmaker
@@ -16,7 +16,7 @@ Here's the teardown. It took two PRs and turned out to be four separate bugs sta
 
 OutfitMaker runs [Kaunta](https://outfitmaker.ai), a self-hosted, privacy-friendly analytics script, loaded once per page. Automatic pageviews work out of the box. For funnel milestones I used a server-driven pattern: a controller sets `flash[:analytics_event] = "Signup"`, and the layout turns that flash into a `kaunta.track()` call on the next page.
 
-The layout snippet looked like this — and it had been copy-pasted into three layouts:
+The layout snippet looked like this, and it had been copy-pasted into three layouts:
 
 ```erb
 <script src="<%= kaunta_script_url %>"
@@ -40,13 +40,13 @@ It reads fine. It is also wrong in three independent ways, each one enough on it
 
 Every one of these milestones arrives on a page reached by a `redirect_to` after a form POST. You submit the signup form, the server creates the user, sets the flash, and redirects you to the next page. In a [Hotwire app](/blog/hotwire-over-react-for-a-solo-dev/) that redirect is a **Turbo visit**, not a full document load.
 
-`DOMContentLoaded` fires exactly once, on a cold load. Turbo swaps the `<body>` and does **not** re-evaluate `<head>` scripts on navigation. So on the page that actually carried the flash, the listener was being registered after the event it was waiting for had already passed — and then never ran again. The `track()` call was real, reachable code that simply never executed.
+`DOMContentLoaded` fires exactly once, on a cold load. Turbo swaps the `<body>` and does **not** re-evaluate `<head>` scripts on navigation. So on the page that actually carried the flash, the listener was being registered after the event it was waiting for had already passed, and then never ran again. The `track()` call was real, reachable code that simply never executed.
 
 This is the same family of silent Turbo failure I [wrote about with duplicate frame ids](/blog/duplicate-turbo-frame-bug-broke-three-features/): nothing throws, the HTTP response is a clean 200, and the gap is a layer of intent the framework doesn't share with you.
 
 ## Bug 2: the async race
 
-Suppose the page *did* cold-load — a direct visit, say. The Kaunta loader is `async defer`, so `window.kaunta` is usually still undefined when `DOMContentLoaded` runs. The guard:
+Suppose the page *did* cold-load (a direct visit, say). The Kaunta loader is `async defer`, so `window.kaunta` is usually still undefined when `DOMContentLoaded` runs. The guard:
 
 ```javascript
 if (window.kaunta) { /* track */ }
@@ -56,7 +56,7 @@ is a coin flip you lose most of the time. When the script wasn't ready, the even
 
 ## Bug 3: the layout the funnel actually lands on
 
-The snippet lived in the `application`, `landing`, and `blog` layouts. But a successful signup redirects to `onboarding_path`, which renders under the **`onboarding` layout** — and that layout had no Kaunta at all. Not the loader, not the trigger.
+The snippet lived in the `application`, `landing`, and `blog` layouts. But a successful signup redirects to `onboarding_path`, which renders under the **`onboarding` layout**, and that layout had no Kaunta at all. Not the loader, not the trigger.
 
 So for the single most important event in the whole funnel, `Signup`, all three bugs were academic. The page it landed on couldn't have tracked anything even if the script and the timing had been perfect. `Signup` wasn't unreliable. It was structurally impossible.
 
@@ -107,9 +107,9 @@ The flash is surfaced by a tiny partial that just mounts the controller:
 <% end %>
 ```
 
-Bug 3 gets fixed by construction: the loader and the trigger become two shared partials (`shared/_kaunta_head` and `shared/_kaunta_event`), rendered in **all four** user-facing layouts — `application`, `landing`, `blog`, and the previously-naked `onboarding`. That deletes the three-way copy-paste and closes the gap in the same move. Three layouts each lost ~30 lines.
+Bug 3 gets fixed by construction: the loader and the trigger become two shared partials (`shared/_kaunta_head` and `shared/_kaunta_event`), rendered in **all four** user-facing layouts: `application`, `landing`, `blog`, and the previously-naked `onboarding`. That deletes the three-way copy-paste and closes the gap in the same move. Three layouts each lost ~30 lines.
 
-I can't run the suite on the box I write these from (no Ruby, no Node — it [validates on deploy](/blog/rails-8-migration-on-a-live-product/)), so I locked the server side of the contract with an integration test instead of trusting the browser behaviour to a comment:
+I can't run the suite on the box I write these from (no Ruby, no Node: it [validates on deploy](/blog/rails-8-migration-on-a-live-product/)), so I locked the server side of the contract with an integration test instead of trusting the browser behaviour to a comment:
 
 ```ruby
 test "first item upload emits the kaunta-event trigger with the event name" do
@@ -129,11 +129,11 @@ The `assert_no_match` is the part I care about most. It's not testing what the p
 
 ## Bug 4: Signup was still zero
 
-I deployed, watched `First Item Uploaded` and the onboarding-choice events start landing — events that had **never** been anything but zero — and felt good about it. Then I looked again the next day. `Signup` was still zero.
+I deployed, watched `First Item Uploaded` and the onboarding-choice events start landing (events that had **never** been anything but zero) and felt good about it. Then I looked again the next day. `Signup` was still zero.
 
 The first three bugs were dead. This was a fourth one wearing their clothes.
 
-The cause: **100% of OutfitMaker's signups come through Google OAuth.** Nobody uses the email/password form. And the `Signup` event was only ever set in `RegistrationsController#create` — the email/password path. The OAuth path, `OmniauthCallbacksController`, set no event and, it turned out, sent no admin notification either. Which also explained a separate mystery: I never got an email when someone signed up. I'd been blind to my own new users because I'd only instrumented the door nobody walks through.
+The cause: **100% of OutfitMaker's signups come through Google OAuth.** Nobody uses the email/password form. And the `Signup` event was only ever set in `RegistrationsController#create`, the email/password path. The OAuth path, `OmniauthCallbacksController`, set no event and, it turned out, sent no admin notification either. Which also explained a separate mystery: I never got an email when someone signed up. I'd been blind to my own new users because I'd only instrumented the door nobody walks through.
 
 The fix (`dca116a`, PR #88) pulls the side effects into a shared concern both controllers include:
 
@@ -156,7 +156,7 @@ end
 
 Two subtleties in the OAuth side made this more than a one-liner.
 
-**Telling a new signup from a returning login.** `from_omniauth` both creates new users and logs in existing ones, and it'll also link OAuth to an existing email account. Only a genuinely new record should fire `Signup`. Rails 7's `previously_new_record?` is exactly that signal — true only on the request that created the row:
+**Telling a new signup from a returning login.** `from_omniauth` both creates new users and logs in existing ones, and it'll also link OAuth to an existing email account. Only a genuinely new record should fire `Signup`. Rails 7's `previously_new_record?` is exactly that signal, true only on the request that created the row:
 
 ```ruby
 if @user.previously_new_record?
@@ -169,9 +169,9 @@ else
 end
 ```
 
-**Flash survives exactly one redirect.** Devise's `sign_in_and_redirect` would send a new user to root, which then redirects to onboarding — two hops. `flash[:analytics_event]` only survives one. The second redirect would silently eat it, and I'd be right back to a zeroed `Signup` for a subtly different reason. So the new-signup branch redirects **straight** to onboarding in a single hop, and the flash lives long enough for the Stimulus trigger to fire.
+**Flash survives exactly one redirect.** Devise's `sign_in_and_redirect` would send a new user to root, which then redirects to onboarding: two hops. `flash[:analytics_event]` only survives one. The second redirect would silently eat it, and I'd be right back to a zeroed `Signup` for a subtly different reason. So the new-signup branch redirects **straight** to onboarding in a single hop, and the flash lives long enough for the Stimulus trigger to fire.
 
-I covered the new-vs-returning logic at the model level too, because it's the load-bearing assumption — a brand-new user, a returning user, and an OAuth-linked existing account each get their own test asserting whether `previously_new_record?` is set.
+I covered the new-vs-returning logic at the model level too, because it's the load-bearing assumption: a brand-new user, a returning user, and an OAuth-linked existing account each get their own test asserting whether `previously_new_record?` is set.
 
 ## The result
 

@@ -1,6 +1,6 @@
 ---
 title: "I Added Circuit Breakers to a Rails App and Had to Patch the Gem Twice"
-description: "Wrapping OutfitMaker's six external API calls in circuit breakers was the easy part. Making breaker_machines actually trip — and actually survive a worker restart — took two monkey patches and a lot of reading the gem's internals."
+description: "Wrapping OutfitMaker's six external API calls in circuit breakers was the easy part. Making breaker_machines actually trip (and actually survive a worker restart) took two monkey patches and a lot of reading the gem's internals."
 pubDate: 2026-06-15
 tags: [rails, ai, architecture]
 project: outfitmaker
@@ -12,13 +12,13 @@ Every one of those is a thing that can go down, get slow, or start rate-limiting
 
 A **circuit breaker** is the standard fix. It's a [small state machine](/blog/my-first-state-machine-in-rails/) that sits in front of an external call. After a set number of failures inside a time window, it "opens", and while it's open, calls fail instantly instead of waiting on a dead service. After a cooldown it goes "half-open," lets one call through to test the water, and either closes (recovered) or opens again. The point isn't to make failures disappear. It's to make them *cheap and contained* instead of expensive and contagious.
 
-I shipped circuit breakers across all six integrations in two phases in early May 2026 — Vertex services first (`b7f9fd3`, PR #63), then Look Preview, Replicate and Amazon (`b637695`, PR #67). I reached for the [`breaker_machines`](https://rubygems.org/gems/breaker_machines) gem, pinned to `0.10.3`. The DSL is clean and the wiring took an afternoon.
+I shipped circuit breakers across all six integrations in two phases in early May 2026: Vertex services first (`b7f9fd3`, PR #63), then Look Preview, Replicate and Amazon (`b637695`, PR #67). I reached for the [`breaker_machines`](https://rubygems.org/gems/breaker_machines) gem, pinned to `0.10.3`. The DSL is clean and the wiring took an afternoon.
 
 Then I tried to actually make a circuit trip, and the afternoon turned into a week.
 
 ## Decision one: separate circuits, not one big Vertex circuit
 
-Four of my services hit Gemini Vertex AI on the same `gemini-2.5-flash` model. The tempting design is a single `:gemini_vertex` circuit they all share, because they genuinely share fate — one Vertex outage breaks all four.
+Four of my services hit Gemini Vertex AI on the same `gemini-2.5-flash` model. The tempting design is a single `:gemini_vertex` circuit they all share, because they genuinely share fate: one Vertex outage breaks all four.
 
 I gave each service its own circuit instead. The reasoning is in a design note in the shared mixin:
 
@@ -57,11 +57,11 @@ def gemini_vertex_circuit(circuit_name,
 end
 ```
 
-Replicate gets a different template — `failures: 5` within `1.hour` instead of `3` within `1.minute` — because its traffic is roughly one invocation a day right now, so a one-minute window is statistically unreachable, and its published rate limit makes short failure clusters more likely than a real outage. The thresholds describe the service, not a global default.
+Replicate gets a different template (`failures: 5` within `1.hour` instead of `3` within `1.minute`) because its traffic is roughly one invocation a day right now, so a one-minute window is statistically unreachable, and its published rate limit makes short failure clusters more likely than a real outage. The thresholds describe the service, not a global default.
 
 ## Decision two: where circuit state lives
 
-Circuit state has to be shared across processes — my web dynos and Sidekiq workers all need to agree that a circuit is open. So it goes in Redis. The non-obvious part is *which* Redis.
+Circuit state has to be shared across processes: my web dynos and Sidekiq workers all need to agree that a circuit is open. So it goes in Redis. The non-obvious part is *which* Redis.
 
 I gave it a dedicated database (`db 1`), separate from `Rails.cache` (`db 0`):
 
@@ -76,7 +76,7 @@ I gave it a dedicated database (`db 1`), separate from `Rails.cache` (`db 0`):
 #      does not isolate the Redis DB.
 ```
 
-The TTL is 24 hours — long enough to outlast a real multi-hour provider outage, because a short TTL would silently drop circuit state at 3am during a low-traffic night, right before morning traffic resumes. There's also a build-time branch: when assets compile with `SECRET_KEY_BASE_DUMMY` set and no Redis, the store falls back to a `NullStore` so the breaker becomes a no-op. No traffic at build time means no state to track.
+The TTL is 24 hours, long enough to outlast a real multi-hour provider outage, because a short TTL would silently drop circuit state at 3am during a low-traffic night, right before morning traffic resumes. There's also a build-time branch: when assets compile with `SECRET_KEY_BASE_DUMMY` set and no Redis, the store falls back to a `NullStore` so the breaker becomes a no-op. No traffic at build time means no state to track.
 
 All of that is design. None of it is what cost me the week. The week went to discovering that with this exact setup, **the circuit never actually tripped.**
 
@@ -86,7 +86,7 @@ I wrote a test that fired enough failures to cross the threshold and asserted th
 
 `breaker_machines`' cache adapter counts failures by calling `increment` on the cache store and then reading the value back. With `RedisCacheStore`, `increment` issues a raw Redis `INCR`, which stores a plain string `"3"`. But the read comes back through ActiveSupport's default deserialization path, which tries to un-marshal that string, fails, and returns `nil`. `nil.to_i` is `0`. The counter is structurally incapable of going up.
 
-The fix is four lines — read the counter raw and coerce it:
+The fix is four lines: read the counter raw and coerce it:
 
 ```ruby
 module BreakerMachinesCacheRedisFix
@@ -120,7 +120,7 @@ If I ever bump the gem, the app refuses to boot until I've re-checked whether th
 
 With the counter fixed, circuits tripped correctly. Then I tested the scenario that actually matters in production: a worker boots into a world where the circuit is *already* open, set by some other process. It should refuse calls immediately. Instead, its first call sailed straight through to the dead service.
 
-`breaker_machines` does try to handle this. Its `Circuit#initialize` reads the stored status from Redis and assigns `self.status = "open"`. The problem is *ordering*. Right after `initialize` returns, the underlying `state_machines` gem runs its own `initialize_states` lifecycle hook, which resets `@status` back to the initial value — `:closed` — because the manual assignment never tripped the flag that tells `state_machines` "this attribute is already set." The restore happens, then gets quietly overwritten.
+`breaker_machines` does try to handle this. Its `Circuit#initialize` reads the stored status from Redis and assigns `self.status = "open"`. The problem is *ordering*. Right after `initialize` returns, the underlying `state_machines` gem runs its own `initialize_states` lifecycle hook, which resets `@status` back to the initial value (`:closed`) because the manual assignment never tripped the flag that tells `state_machines` "this attribute is already set." The restore happens, then gets quietly overwritten.
 
 The trace, captured in the patch's own documentation:
 
@@ -148,11 +148,11 @@ end
 BreakerMachines::Circuit.prepend(BreakerMachinesStateRestoreFix)
 ```
 
-`super` runs the full chain — including the `state_machines` reset. Then I re-apply the stored status, this time with nothing left to clobber it. The restore is just a read-and-assign, so calling it twice is harmless.
+`super` runs the full chain, including the `state_machines` reset. Then I re-apply the stored status, this time with nothing left to clobber it. The restore is just a read-and-assign, so calling it twice is harmless.
 
-Why does this matter enough to patch a gem? Because of how the failure scales. Every fresh worker that boots during an outage — and Sidekiq autoscaling spins up *more* workers exactly when things are failing — pays one wasted call to the dead service before its in-memory state catches up. Redeploying to ship a fix during an outage produces a whole fleet of forgetful workers. The cost is small per worker and real in aggregate, and it's worst at the exact moment you most need the breaker to hold. At one worker it's a rounding error; at five workers plus frequent deploys it's the pattern the breakers existed to remove.
+Why does this matter enough to patch a gem? Because of how the failure scales. Every fresh worker that boots during an outage (and Sidekiq autoscaling spins up *more* workers exactly when things are failing) pays one wasted call to the dead service before its in-memory state catches up. Redeploying to ship a fix during an outage produces a whole fleet of forgetful workers. The cost is small per worker and real in aggregate, and it's worst at the exact moment you most need the breaker to hold. At one worker it's a rounding error; at five workers plus frequent deploys it's the pattern the breakers existed to remove.
 
-Because it's a `Module#prepend` on the base `Circuit` class, the fix applied to all six circuits at once with zero per-service changes — one Railway restart.
+Because it's a `Module#prepend` on the base `Circuit` class, the fix applied to all six circuits at once with zero per-service changes: one Railway restart.
 
 ## What "open" looks like to a user
 
@@ -175,12 +175,12 @@ Open circuit means "we already know this is down, here's a calm message." A clos
 
 ## The numbers I can and can't give you
 
-What I can stand behind, because it's in the repo: the gem is pinned to `0.10.3`, both patches carry version guards that fail the boot on an unverified bump, and the two patch test files are 87 and 163 lines — the state-restore one simulates two processes to prove a fresh circuit sees the stored `open` state. The two bugs are reproducible on `0.10.3`, and I confirmed the counter bug is still present in the `0.10.8` source.
+What I can stand behind, because it's in the repo: the gem is pinned to `0.10.3`, both patches carry version guards that fail the boot on an unverified bump, and the two patch test files are 87 and 163 lines. The state-restore one simulates two processes to prove a fresh circuit sees the stored `open` state. The two bugs are reproducible on `0.10.3`, and I confirmed the counter bug is still present in the `0.10.8` source.
 
 What I can't give you is a clean "incidents prevented" graph. OutfitMaker isn't at the scale where provider outages hit daily, and I'm not going to dress up the breakers' value with numbers I don't have. The honest framing: this was insurance bought before the fire, and most of the work was discovering the policy didn't pay out until I patched it twice.
 
 ## Takeaway
 
-A circuit breaker is a small state machine that fails fast and contains the blast radius when an external service goes down — and for an AI-heavy app riding on three different Google and third-party APIs, it's not premature optimization, it's table stakes. But "add the gem" is the 20% of the work. The 80% is the boring, specific reality underneath: your cache store serializes counters in a way the adapter didn't expect, and your circuit state evaporates the instant a worker restarts unless the restore runs *after* the state-machine lifecycle, not during it.
+A circuit breaker is a small state machine that fails fast and contains the blast radius when an external service goes down, and for an AI-heavy app riding on three different Google and third-party APIs, it's not premature optimization, it's table stakes. But "add the gem" is the 20% of the work. The 80% is the boring, specific reality underneath: your cache store serializes counters in a way the adapter didn't expect, and your circuit state evaporates the instant a worker restarts unless the restore runs *after* the state-machine lifecycle, not during it.
 
 If you're wiring breakers into a multi-process Rails deploy, write the two tests that actually matter before you trust the library: one that proves a circuit *trips* under your real cache store, and one that proves a freshly booted process *sees* a circuit another process already opened. Mine both failed against a popular, well-written gem. The breakers in [OutfitMaker](https://outfitmaker.ai) only do their job because those two tests forced the patches that made them true.
