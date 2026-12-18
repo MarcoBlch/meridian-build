@@ -1,6 +1,6 @@
 ---
 title: "How to Make a Faceless YouTube Channel That Doesn't Look AI-Generated: Two of My Channels Had the Same Template"
-published: false
+published: true
 description: "A faceless channel looks AI-generated when its template could belong to any channel: same thumbnail layout, same yellow caption font, generic smooth images, a monotone voice. I put two of my three faceless channels side by side and they came from the same factory. The 14 signs I check now, and how I gave each channel its own identity."
 tags: youtube, ai, design, contentcreation
 canonical_url: https://meridianbuild.dev/blog/faceless-youtube-channel-that-does-not-look-ai-generated/
@@ -25,7 +25,7 @@ Each one looked fine alone. Together, they looked like a content farm. And that 
 
 ## What makes a channel look like "AI content"
 
-Before redesigning, I wanted a list I could check, not a feeling. I studied eighteen channels in the three niches on December 10: thumbnails, titles, publishing rhythm, what they show as proof. I didn't listen to their audio, so nothing below is about their sound. Then I wrote down the signs that made some of them read as mass-produced. There are fourteen:
+Before redesigning, I wanted a list I could check, not a feeling. I studied sixteen channels in the three niches on December 10: thumbnails, titles, publishing rhythm, what they show as proof. I didn't listen to their audio, so nothing below is about their sound. Then I wrote down the signs that made some of them read as mass-produced. There are fourteen:
 
 | # | Sign | What the viewer reads |
 |---|---|---|

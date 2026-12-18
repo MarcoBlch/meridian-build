@@ -89,16 +89,28 @@ The other direction: the five posts carry one line to the Christmas [gift box](/
 
 Last step: request indexing for the five URLs in Search Console, and send them to IndexNow.
 
-## RÉSULTATS À REMPLIR LE 18/12
+## What Search Console showed a week later
 
-<!--
-À remplir après la mesure GSC du 18/12 (et remesure du 02/01 en mise à jour éventuelle).
-Pour chacun des 5 articles, même fenêtre que le tableau du début (28 jours) ET la semaine depuis le rafraîchissement :
-- impressions, clics, position moyenne ;
-- requêtes nouvelles sur la requête courte (« what to wear for christmas », « what to wear on new year's eve », « quelle tenue pour noël », « qué ponerse en navidad ») ;
-- date de déploiement réelle du rafraîchissement (branche blog-xmas-refresh-dec11, pas encore en prod le 11/12) et date de la demande d'indexation.
-Ne rien écrire ici sans le chiffre GSC. Si rien n'a bougé, le dire tel quel.
--->
+The rewrite went live in the night of December 10 to 11 (the posts' `dateModified` says 23:45 UTC on December 10). Search Console had final data up to December 16 when I measured, on December 18. So I compared the six days after the refresh, December 11 to 16, with the six days just before, December 5 to 10.
+
+One thing first, about the table at the top of this post. Those numbers are the queries Search Console lists. Google hides rare queries, and on long seasonal searches most of them are rare, so the pages themselves had more: over the same four weeks, 244 impressions for the English Christmas post, 369 for the French New Year's Eve post, 494 for the Spanish one. The pages were not invisible. Their queries were.
+
+Page by page, all queries counted:
+
+| Post | Dec 5 to 10 | Dec 11 to 16 |
+|---|---|---|
+| EN, Christmas | 5 clicks, 132 impressions, position 5.5 | 2 clicks, 166 impressions, position 7.7 |
+| EN, New Year's Eve | 0 clicks, 7 impressions, position 5.4 | 1 click, 60 impressions, position 7.5 |
+| FR, Christmas | 12 clicks, 320 impressions, position 6.6 | 14 clicks, 518 impressions, position 6.3 |
+| FR, New Year's Eve | 3 clicks, 130 impressions, position 6.5 | 11 clicks, 310 impressions, position 6.1 |
+| ES, Christmas | 3 clicks, 234 impressions, position 7.7 | 7 clicks, 361 impressions, position 7.1 |
+| Total | 23 clicks, 823 impressions | 35 clicks, 1,415 impressions |
+
+Over the same two periods, the whole site went from 2,366 to 2,198 clicks and from 33,986 to 31,838 impressions. So the five posts grew while the site shrank a little.
+
+Only the queries that contain christmas, new year, réveillon, navidad or noël: 0 clicks, 23 impressions, average position 7.8 before; 3 clicks, 33 impressions, position 8.8 after. "quelle tenue pour le réveillon du 31" went from 8 impressions at position 6.5 to 10 impressions and 2 clicks at position 4.0. "comment s'habiller pour noël 2026" appeared, 5 impressions at position 5.2. The short queries I rewrote the posts for, "what to wear for christmas", "quelle tenue pour noël" and "qué ponerse en navidad", do not show up at all yet.
+
+What I can honestly conclude: not much, yet. The posts got more impressions and a few more clicks, but they are Christmas posts measured one week closer to Christmas, and six days of data cannot separate the refresh from the season. The English posts even lost position while gaining impressions, which looks like Google testing them on wider queries rather than ranking them higher. The head queries are still out of reach. The next measure is on January 2, once the season is over.
 
 ## What I'd keep from this
 
