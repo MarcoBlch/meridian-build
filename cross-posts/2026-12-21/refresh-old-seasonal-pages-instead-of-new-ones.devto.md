@@ -1,6 +1,6 @@
 ---
 title: "Seasonal SEO Two Weeks Before Christmas: Refresh the Old Pages Instead of Writing New Ones"
-published: false
+published: true
 description: "Two weeks before Christmas, a new page has no time to get indexed and climb. Refreshing the seasonal posts you already have, keeping their URL, rewriting them around the query people type, and linking to them from pages with traffic is faster. How I did it for five Christmas and New Year's Eve posts on OutfitMaker, and what Search Console showed a week later."
 tags: seo, rails, webdev, marketing
 canonical_url: https://meridianbuild.dev/blog/refresh-old-seasonal-pages-instead-of-new-ones/
@@ -11,9 +11,9 @@ cover_image: https://meridianbuild.dev/og/refresh-old-seasonal-pages-instead-of-
 
 Two weeks before a seasonal peak, refresh the pages you already have instead of writing new ones. An existing URL is already indexed, sometimes already on page one for long queries, and a rewrite around the exact query people type only has to be recrawled. A new URL has to be discovered, crawled, indexed and trusted first, and the season is over before that happens.
 
-That was the situation on [OutfitMaker](https://outfitmaker.ai) on December 10. Five seasonal posts, Christmas and New Year's Eve outfits in English, French and Spanish, already published and almost invisible in Google. This post is the method I used to refresh them, and what Search Console said a week later.
+That was the situation on [OutfitMaker](https://outfitmaker.ai) on December 10. Five seasonal posts, Christmas and New Year's Eve outfits in English, French and Spanish, already published and getting impressions, a few hundred over four weeks for the biggest ones, but ranking on almost no query Search Console would show me. This post is the method I used to refresh them, and what Search Console said a week later.
 
-## The pages existed, Google barely showed them
+## The pages existed, their queries barely showed
 
 Search Console, the four weeks before December 8:
 
