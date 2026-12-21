@@ -57,7 +57,7 @@ My free tier isn't a crippled demo. Users get real wardrobe management, real AI 
 
 ### GEO / AI referrals
 
-15-25 visits per week from [ChatGPT, Copilot, and Perplexity](/blog/how-i-got-chatgpt-to-recommend-my-product/). Small numbers, but with a 12% conversion rate to signups. These users arrive with high intent; they've already described their need to an AI, and the AI sent them to me.
+15-25 visits per week from [ChatGPT, Copilot, and Perplexity](/blog/how-i-got-chatgpt-to-recommend-my-product/). Small numbers, but with a 12% conversion rate to signups. These users arrive with high intent; they've already described their need to an AI, and the AI sent them to me. I later built [citedinstead](https://citedinstead.com) to see which assistants name a site and which ones skip it.
 
 ## What didn't work
 
